@@ -26,9 +26,9 @@ const appointmentSchema = new mongoose.Schema(
     amount: { type: Number, required: true },
     // true while this booking holds the time slot, false after it is cancelled
     holdsSlot: { type: Boolean, default: true },
-    // id of the Stripe checkout page
-    stripeSessionId: { type: String, default: "" },
-    // id of the Stripe payment (needed for refunds)
+    // id of the payment page
+    paymentSessionId: { type: String, default: "" },
+    // receipt number of the payment (needed for refunds)
     transactionId: { type: String, default: "" },
     // when the money was received
     paidAt: { type: Date },

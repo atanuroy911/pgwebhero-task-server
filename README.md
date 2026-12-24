@@ -16,11 +16,11 @@ Everyone registers as a patient. The admin turns a user into a doctor, and the d
 - Email/password and Google login with JWT
 - Role middleware and ownership checks on the server
 - Doctor list with server side search, filter, sort and pagination
-- Stripe (test mode) payment, verified on the server
+- Mock payment gateway (pretend payments), verified on the server
 - Status flow: Pending, Paid, Approved, Completed, Cancelled (paid bookings are refunded on cancel)
 
 ## Tech stack
-Next.js (client), Express 5, MongoDB with Mongoose, JWT, bcrypt, Stripe, Google Identity Services.
+Next.js (client), Express 5, MongoDB with Mongoose, JWT, bcrypt, a mock payment gateway, Google Identity Services.
 
 ## Live links
 - Website: _add after deploying_
@@ -37,7 +37,7 @@ The browser keeps the JWT in `localStorage` and sends it in the `Authorization` 
 
 ## Known limits
 - An unpaid booking keeps its slot until the patient or doctor cancels it.
-- If a patient pays and closes the tab before returning, clicking "Pay now" again finds the payment and marks it paid. A Stripe webhook would do this automatically.
+- If a patient pays and closes the tab before returning, clicking "Pay now" again finds the payment and marks it paid. A real gateway would send a webhook to do this automatically.
 
 ## Folders
 | Path | What is inside |
@@ -46,7 +46,7 @@ The browser keeps the JWT in `localStorage` and sends it in the `Authorization` 
 | `models/` | User, Doctor, Appointment |
 | `routes/` | one file per group: auth, doctors, appointments, payments, admin |
 | `middleware/auth.js` | token and role checks |
-| `helpers/` | validation and Stripe |
+| `helpers/` | validation, payment steps and the mock gateway |
 | `seed.js` | creates the admin and sample doctors |
 
 ## Run it
@@ -57,7 +57,12 @@ The browser keeps the JWT in `localStorage` and sends it in the `Authorization` 
 
 Sample logins made by the seed: `patient@example.com` / `patient123`, `doctor1@example.com` / `doctor123`. The admin uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
 
-Stripe test card: `4242 4242 4242 4242`, any future date, any CVC.
+## Payments
+Stripe is not available here, so `helpers/mockGateway.js` plays the gateway. No real money moves and card details are never saved. The server still checks with the gateway before marking a booking as paid.
+
+- `4242 4242 4242 4242` succeeds
+- `4000 0000 0000 0002` is declined
+- Use any future date like `12/30` and any 3 digit CVC
 
 ## Deploy (Vercel or Render)
 On Vercel, import the repository; it detects Express from `server.js`. On Render, use build command `npm install` and start command `npm start`. On both, add every variable from `.env.example` except `PORT`, and set `CLIENT_URL` to the live website address. In MongoDB Atlas, allow the host to connect under Network Access.

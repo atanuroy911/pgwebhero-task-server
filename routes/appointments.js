@@ -6,7 +6,8 @@ const Doctor = require("../models/Doctor");
 // our helpers
 const { verifyToken, verifyPatient, verifyDoctor } = require("../middleware/auth");
 const { cleanText, isDate, isTime, isPast, getTodayText } = require("../helpers/validate");
-const { getStripe, getSession, markAsPaid, cancelAppointment } = require("../helpers/payment");
+const gateway = require("../helpers/mockGateway");
+const { markAsPaid, cancelAppointment } = require("../helpers/payment");
 
 const router = express.Router();
 
@@ -167,21 +168,18 @@ router.put("/:id", verifyPatient, async function (req, res) {
     return res.status(409).json({ message: "This time slot is already booked" });
   }
 
-  // an old checkout page shows the old time, so deal with it first
-  const session = await getSession(appointment);
-  if (session && session.payment_status === "paid") {
+  // an old checkout page is for the old time, so close it, then check it
+  await gateway.expireSession(appointment.paymentSessionId);
+  const session = await gateway.findSession(appointment.paymentSessionId);
+  if (session && session.status === "paid") {
     markAsPaid(appointment, session);
     await appointment.save();
     return res.status(400).json({ message: "This appointment is already paid, it cannot be changed" });
   }
-  if (session && session.status === "open") {
-    await getStripe().checkout.sessions.expire(session.id);
-  }
-
   appointment.date = date;
   appointment.time = time;
   appointment.reason = reason;
-  appointment.stripeSessionId = "";
+  appointment.paymentSessionId = "";
   await appointment.save();
   res.json({ appointment: appointment });
 });
