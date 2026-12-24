@@ -27,6 +27,18 @@ app.get("/", function (req, res) {
   res.json({ message: "Doctor appointment API is running" });
 });
 
+// Make sure the database is connected before any route runs.
+// Hosts like Vercel start the app only when a request arrives, so we connect here.
+// Calling connect again when already connected does nothing.
+app.use(async function (req, res, next) {
+  // SAFETY: always use our own database name, so other data on the same
+  // MongoDB server is never read or changed
+  await mongoose.connect(process.env.MONGODB_URI, {
+    dbName: process.env.DB_NAME || "pgheroweb_doctor_app",
+  });
+  next();
+});
+
 // connect each group of routes to its address
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/doctors", require("./routes/doctors"));
@@ -60,21 +72,11 @@ app.use(function (error, req, res, next) {
   res.status(error.status || 500).json({ message: "Something went wrong on the server" });
 });
 
-// connect to the database first, then start listening
-async function start() {
-  // SAFETY: always use our own database name, so other data on the same
-  // MongoDB server is never read or changed
-  await mongoose.connect(process.env.MONGODB_URI, {
-    dbName: process.env.DB_NAME || "pgheroweb_doctor_app",
-  });
-  const port = process.env.PORT || 5000;
-  app.listen(port, function () {
-    console.log("Server running on port " + port);
-  });
-}
-
-// run the start function, and show the reason if it fails
-start().catch(function (error) {
-  console.log("Could not start:", error.message);
-  process.exit(1);
+// start listening for requests
+const port = process.env.PORT || 5000;
+app.listen(port, function () {
+  console.log("Server running on port " + port);
 });
+
+// share the app (hosts like Vercel can use it)
+module.exports = app;

@@ -59,5 +59,5 @@ Sample logins made by the seed: `patient@example.com` / `patient123`, `doctor1@e
 
 Stripe test card: `4242 4242 4242 4242`, any future date, any CVC.
 
-## Deploy (for example Render)
-Build command `npm install`, start command `npm start`, add every variable from `.env.example`, and set `CLIENT_URL` to the live website address. In MongoDB Atlas, allow the host to connect under Network Access.
+## Deploy (Vercel or Render)
+On Vercel, import the repository; it detects Express from `server.js`. On Render, use build command `npm install` and start command `npm start`. On both, add every variable from `.env.example` except `PORT`, and set `CLIENT_URL` to the live website address. In MongoDB Atlas, allow the host to connect under Network Access.
