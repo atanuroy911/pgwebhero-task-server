@@ -1,0 +1,4 @@
+# installed packages
+node_modules
+# secret values - never upload this file
+.env
