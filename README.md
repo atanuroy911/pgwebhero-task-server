@@ -23,8 +23,8 @@ Everyone registers as a patient. The admin turns a user into a doctor, and the d
 Next.js (client), Express 5, MongoDB with Mongoose, JWT, bcrypt, a mock payment gateway, Google Identity Services.
 
 ## Live links
-- Website: _add after deploying_
-- API: _add after deploying_
+- Website: https://pgwebhero-task-client.vercel.app
+- API: https://pgwebhero-task-server.vercel.app
 - Admin login: _add the live admin email and password here_
 
 ## Where is the token stored, and why?
