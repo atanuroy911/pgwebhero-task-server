@@ -1,0 +1,63 @@
+# DocBook API (server)
+
+## The problem
+Booking a doctor by phone is slow, and two patients can easily be given the same time. DocBook lets patients pick a free slot, pay online and follow the status, while doctors confirm visits and an admin manages the system.
+
+## Roles
+| Role | Can do |
+| --- | --- |
+| Patient | search doctors, book, pay, edit or cancel own bookings, see history |
+| Doctor | create, edit and delete own profile, confirm, decline and complete own appointments |
+| Admin | view users, change roles, block users, see all payments and stats |
+
+Everyone registers as a patient. The admin turns a user into a doctor, and the doctor then creates a profile.
+
+## Features
+- Email/password and Google login with JWT
+- Role middleware and ownership checks on the server
+- Doctor list with server side search, filter, sort and pagination
+- Stripe (test mode) payment, verified on the server
+- Status flow: Pending, Paid, Approved, Completed, Cancelled (paid bookings are refunded on cancel)
+
+## Tech stack
+Next.js (client), Express 5, MongoDB with Mongoose, JWT, bcrypt, Stripe, Google Identity Services.
+
+## Live links
+- Website: _add after deploying_
+- API: _add after deploying_
+- Admin login: _add the live admin email and password here_
+
+## Where is the token stored, and why?
+The browser keeps the JWT in `localStorage` and sends it in the `Authorization` header.
+- **Why:** the website and API are on different domains, where cookies are often blocked and need extra CSRF protection. This way is simple and survives a page reload.
+- **Trade-off:** injected JavaScript could read `localStorage`. React escapes text by default, the token expires after 7 days, and the server checks the user's role and block status on every request.
+
+## One design decision
+**Double booking is stopped by the database, not only by code.** The route first checks whether the slot is free, to give a friendly message. Two requests arriving at the same moment could both pass that check, so `Appointment` also has a unique index on doctor + date + time for active bookings. MongoDB rejects the second one. Cancelling sets `holdsSlot` to false, which frees the slot.
+
+## Known limits
+- An unpaid booking keeps its slot until the patient or doctor cancels it.
+- If a patient pays and closes the tab before returning, clicking "Pay now" again finds the payment and marks it paid. A Stripe webhook would do this automatically.
+
+## Folders
+| Path | What is inside |
+| --- | --- |
+| `server.js` | starts the app |
+| `models/` | User, Doctor, Appointment |
+| `routes/` | one file per group: auth, doctors, appointments, payments, admin |
+| `middleware/auth.js` | token and role checks |
+| `helpers/` | validation and Stripe |
+| `seed.js` | creates the admin and sample doctors |
+
+## Run it
+1. `npm install`
+2. Copy `.env.example` to `.env` and fill it in.
+3. `npm run seed` (only adds missing sample data, never deletes)
+4. `npm run dev`
+
+Sample logins made by the seed: `patient@example.com` / `patient123`, `doctor1@example.com` / `doctor123`. The admin uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from `.env`.
+
+Stripe test card: `4242 4242 4242 4242`, any future date, any CVC.
+
+## Deploy (for example Render)
+Build command `npm install`, start command `npm start`, add every variable from `.env.example`, and set `CLIENT_URL` to the live website address. In MongoDB Atlas, allow the host to connect under Network Access.
